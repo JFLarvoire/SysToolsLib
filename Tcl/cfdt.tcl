@@ -49,12 +49,14 @@
 #    2022-10-13 JFL Added options --pf and --ps to change the format prefix.  #
 #    2022-12-31 JFL Changed the default prefix separator from "_" to " ".     #
 #    2026-10-26 JFL Adapted to Tcl 9.					      #
+#    2026-11-24 JFL Allow specifying durations as [-][Nh][Nm][N[s]].	      #
+#                   Allow combining the -s and --?2m options.                 #
 #                                                                             #
 #         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
-set version "2026-10-26"
+set version "2026-11-24"
 set script [file rootname [file tail $argv0]]
 set verbosity 1
 set noexec 0
@@ -314,6 +316,42 @@ proc FormatTime {time} {
   return [clock format $time -format "%Y-%m-%d %H:%M:%S"]
 }
 
+# Convert a duration expressed as [-][Nh][Nm][N[s]]
+proc GetDuration {str} {
+  set trimmed [string trim $str]
+  if {$trimmed eq ""} {
+    error "Empty duration string"
+  }
+
+  # Match optional sign, optional [Nh], optional [Nm], and optional trailing [N[s]]
+  set pattern {^([+-])?(?:(\d+)[hH])?(?:(\d+)[mM])?(?:(\d+)[sS]?)?$}
+  if {![regexp $pattern $trimmed -> sign hours minutes seconds]} {
+    error "Invalid duration format: \"$str\""
+  }
+
+  # Ensure at least one component was matched
+  if {$hours eq "" && $minutes eq "" && $seconds eq ""} {
+    error "Invalid duration format: \"$str\""
+  }
+
+  set total 0
+  # [scan ... %d] ensures strings like "08" or "09" won't cause octal errors in older Tcl versions
+  if {$hours ne ""} {
+    incr total [expr {[scan $hours %d] * 3600}]
+  }
+  if {$minutes ne ""} {
+    incr total [expr {[scan $minutes %d] * 60}]
+  }
+  if {$seconds ne ""} {
+    incr total [scan $seconds %d]
+  }
+  if {$sign eq "-"} {
+    set total [expr {-$total}] ;# Use expr so that -0 cleanly yields 0
+  }
+
+  return $total
+}
+
 #-----------------------------------------------------------------------------#
 #                                                                             #
 #   Function	    Main                                        	      #
@@ -355,7 +393,7 @@ Options:
     --ps SEP          Set the Prefix words Separator. Default: " "
 -m, --mtime           Get/set the file modify time (default)
 -q, --quiet           Quiet mode. Do not report minor issues.
--s, --shift N         Shift time by N seconds
+-s, --shift N         Shift time by N seconds. Full format: [-][Nh][Nm][N[s]]
 -S, --sequence N      Set multiple files times, separated by N seconds each.
 -v, --verbose         Display verbose information. Ex: Display all times.
 -V, --version         Display the script version.
@@ -454,7 +492,7 @@ while {"$args" != ""} {
     }
     "-s" - "--shift" { # Change time by N seconds
       set action add
-      set add [PopArg]
+      set add [GetDuration [PopArg]]
     }
     "-S" - "--sequence" { # Change time by N seconds
       set sequence [PopArg]
@@ -611,6 +649,9 @@ set err [catch {
     if {"$action" == "rename"} { # Prefix the file name with a file or image time
       set time [set $from]
       if {"$time" == ""} continue ; # Nothing to set
+      if {$add != 0} {
+	incr time $add
+      }
       set time [clock format $time -format $prefix_fmt]
       set dir [file dirname $name]
       set name2 "$time[file tail $name]"
