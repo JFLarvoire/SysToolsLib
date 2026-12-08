@@ -38,13 +38,14 @@
 #    2020-06-19 JFL Also reformat Yammer threads.                             #
 #    2021-09-06 JFL Improved the mail separator detection.                    #
 #    2021-09-07 JFL Remove 0-width spaces, sometimes preventing the above.    #
+#    2026-10-25 JFL Added support for Tcl 9, supporting UTF-16 I/O.           #
 #                                                                             #
 #         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 #-----------------------------------------------------------------------------#
 
 # Set global defaults
-set version "2021-09-07"
+set version "2026-10-25"
 
 # Force running the script as UTF-8, if executed in a system with a different encoding.
 # This is necessary because we have Unicode strings in this script encoded as UTF-8.
@@ -56,6 +57,8 @@ if {([encoding system] != "utf-8") && (![info exists running_as_utf8])} {
   set running_as_utf8 1
   source -encoding "utf-8" $argv0
   return
+} else {
+  # puts "Running as utf-8 source"
 }
 
 # Correct the input and output encodings in Windows.
@@ -83,9 +86,19 @@ if {$tcl_platform(platform) == "windows"} {
       set cp "cp$icp"
     }
   }
+  # puts "Code page $icp = $cp"
+  # Check if the Tcl version supports UTF-16, or just the old 16-bits Unicode
+  if {[info tclversion] >= 9} { # Yes, Tcl 9 and later support UTF-16
+    set unicodeEncoding "utf-16"
+  } else {	# Older Tcl versions only know about 16-bits Unicode
+    set unicodeEncoding "unicode"
+  }
   # Correct the input and output encodings in Windows.
   foreach handle [list stdin stdout] {
-    if {"[fconfigure $handle -encoding]" != "unicode"} { # If redirected
+    set encoding [fconfigure $handle -encoding]
+    # puts "$handle encoding is $encoding"
+    if {$encoding != $unicodeEncoding} { # If redirected
+      # puts "Changing it to $cp"
       fconfigure $handle -encoding $cp ;# Change the encoding
     }
   }
@@ -340,7 +353,7 @@ xproc Which {prog args} { # prog=Program Name; args=Optional absolute pathnames
 
 # Find a program among optional absolute pathnames, else in the PATH.
 # Windows + Unix generic version
-switch $tcl_platform(platform) { # Platform-specific PATH delimiter
+switch $::tcl_platform(platform) { # Platform-specific PATH delimiter
   "windows" {
     variable pathDelim ";"
     variable pathExts {.com .exe .bat .cmd} ; # Default if not explicitely defined

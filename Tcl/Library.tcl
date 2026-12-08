@@ -1,5 +1,5 @@
 #!/usr/bin/expect --
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    Library.tcl                                               #
 #                                                                             #
@@ -15,13 +15,14 @@
 #                   Fixed bugs in routines TrueName, GetPassword.             #
 #                   Added routines PackageRequire, DnsSearchList.	      #
 #    2016-05-02 JFL Fixed ReadHosts and EtcHosts2IPs.                         #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
 # Set defaults
-set version "2016-05-02"
+set version "2026-12-07"
 
 source "[file dirname $argv0]/debuglib.tcl"	;# Include the debug library
 ::debug::Import
@@ -1721,7 +1722,7 @@ while {"$args" != ""} {
     "-v" - "--verbose" {	# Increase the verbosity level
       SetVerbose
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

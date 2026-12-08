@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#-----------------------------------------------------------------------------#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    xpath                                                     #
 #                                                                             #
@@ -14,7 +14,7 @@
 #                                                                             #
 #                   Designed to be used as part of Unix scripts with pipes.   #
 #                                                                             #
-#   License         Copyright (c) 2006-2013, Jean-François Larvoire	      #
+#   License         Copyright (c) 2006-2013, Jean-FranÃ§ois Larvoire	      #
 #		    All rights reserved.                                      #
 #                                                                             #
 #		    Redistribution and use in source and binary forms, with   #
@@ -44,17 +44,18 @@
 #		    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN  #
 #		    IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.             #
 #		                                                              #
-#   Author          Jean-François Larvoire, jf.larvoire@free.fr               #
+#   Author          Jean-FranÃ§ois Larvoire, jf.larvoire@free.fr               #
 #                                                                             #
 #   History:								      #
 #    2006-01-23 JFL Created this script.                                      #
 #    2013-09-18 JFL Changed from TclDOM to tDOM, due to TclDOM failure on     #
 #                   some machines.                                            #
 #    2013-09-25 JFL Added BSD-style license in the header.                    #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#-----------------------------------------------------------------------------#
- 
-set version "2013-09-25"
+###############################################################################
+
+set version "2026-12-08"
 
 package require tdom
 

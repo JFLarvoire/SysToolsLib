@@ -1,19 +1,22 @@
 #!/usr/bin/tclsh
-#*****************************************************************************#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Script name     fixmht                                                    #
 #                                                                             #
 #   Description     Fix relative links in a .mht file                         #
 #                                                                             #
-#   Author          Jean-François Larvoire, jean-francois.larvoire@hp.com     #
+#   Author          Jean-FranÃ§ois Larvoire, jean-francois.larvoire@hp.com     #
 #                                                                             #
 #   History                                                                   #
 #    2009/12/17 JFL Created this script.                                      #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
-#*****************************************************************************#
+###############################################################################
 
+# Set defaults
+set version "2026-12-07"
 set script [file tail $::argv0]         ; # This script name
 set verbosity 1
 
@@ -151,11 +154,7 @@ while {"$args" != ""} {
 	incr verbosity
       }
       "-V" - "--version" { # Version.
-	set err [catch {exec grep <$argv0 \$Revision:} rev]
-	if !$err { # Found. Extract the CVS version tag in our header.
-	  regexp {Revision:\s*(\S+)\s*\$} $rev match rev
-	} ; # Gotcha: Never put two dollars around the Revision words above!
-	puts "$script: $rev"
+	puts $version
 	exit 0
       }
       default {

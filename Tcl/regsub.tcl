@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh 
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    regsub.tcl                                                #
 #                                                                             #
@@ -13,12 +13,13 @@
 #                   Added support for C \t \xXX etc sequences in substitutions.
 #    2021-03-22 JFL Fixed the input and output encoding in Windows.           #
 #    2021-10-27 JFL Don't display the file names in quiet mode.               #
+#    2026-10-25 JFL Added support for Tcl 9, supporting UTF-16 I/O.           #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
-set version "2021-10-27"
+set version "2026-10-25"
 set script [file rootname [file tail $argv0]]
 set verbosity 1
 set noexec 0
@@ -125,7 +126,7 @@ Options:
   -L, --noline          Regexp in global mode (Default)
   -o, --one             Replace the first occurence
   -q, --quiet		Quiet mode: Do not output the processed files names
-  -V, --version         Display this library version
+  -V, --version         Display this script version
   -X, --noexec          Display the commands to execute, but don't run them
 
 RegExp: Regular expression. Use \N for back-references.
@@ -179,7 +180,7 @@ while {"$args" != ""} {
     "-v" - "--verbose" {	# Increase the verbosity level
       incr verbosity
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }
@@ -247,9 +248,16 @@ if {$tcl_platform(platform) == "windows"} {
       set cp "cp$icp"
     }
   }
+  # Check if the Tcl version supports UTF-16, or just the old 16-bits Unicode
+  if {[info tclversion] >= 9} { # Yes, Tcl 9 and later support UTF-16
+    set unicodeEncoding "utf-16"
+  } else {	# Older Tcl versions only know about 16-bits Unicode
+    set unicodeEncoding "unicode"
+  }
   # Correct the input and output encodings in Windows.
   foreach handle [list stdin stdout] {
-    if {"[fconfigure $handle -encoding]" != "unicode"} { # If redirected
+    set encoding [fconfigure $handle -encoding]
+    if {$encoding != $unicodeEncoding} { # If redirected
       fconfigure $handle -encoding $cp ;# Change the encoding
     }
   }

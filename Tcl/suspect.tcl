@@ -1,18 +1,21 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    suspect.tcl                                               #
 #                                                                             #
 #   Description     Pure Tcl subset of Expect. A library and a test program.  #
 #                                                                             #
-#   Notes:	    This was not as straightforward as it seemed!             #
+#   Notes	    This was not as straightforward as it seemed!             #
 #                                                                             #
-#   History:								      #
+#   History								      #
 #    2009/06/18 JFL Created this script.                                      #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
+
+set suspect_version "2026-12-08"	; # The version of this library
 
 ###############################################################################
 #                         Test of the above routines                          #
@@ -1117,6 +1120,10 @@ while {"$args" != ""} {
     }
     "-v" - "--verbose" {	# Increase the verbosity level
       incr ::verbosity
+    }
+    "-V" - "--version" { # Version.
+      puts $suspect_version
+      exit 0
     }
     default {
       if {"[string index $arg 0]" == "-"} {

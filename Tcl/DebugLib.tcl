@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#*****************************************************************************#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    DebugLib.tcl                                              #
 #                                                                             #
@@ -37,7 +37,7 @@
 #                   Invoke with the -? option to display a help screen with   #
 #                   all available options.                                    #
 #                                                                             #
-#   License         Copyright (c) 2005-2014, Jean-François Larvoire	      #
+#   License         Copyright (c) 2005-2014, Jean-FranÃ§ois Larvoire	      #
 #		    All rights reserved.                                      #
 #                                                                             #
 #		    Redistribution and use in source and binary forms, with   #
@@ -67,7 +67,7 @@
 #		    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN  #
 #		    IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.             #
 #		                                                              #
-#   Author          Jean-François Larvoire, jf.larvoire@free.fr               #
+#   Author          Jean-FranÃ§ois Larvoire, jf.larvoire@free.fr               #
 #                                                                             #
 #   History:								      #
 #    2005       JFL Started a debug framework for various personal tools.     #
@@ -97,11 +97,12 @@
 #                   Added option -f to Do.                                    #
 #                   Added BSD-style license in the header.                    #
 #    2015-06-22 JFL Fixed bug in routine bg.                                  #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
 ###############################################################################
 
 namespace eval ::debug {
-  set version "2015-06-22"
+  set version "2026-12-07"
 }
 
 ###############################################################################
@@ -365,7 +366,7 @@ xproc FormatArray {a {maxDev 10}} {
 #   The pathname of the first executable program found, or "" if none found.
 
 # Windows + Unix generic version
-switch $tcl_platform(platform) { # Platform-specific PATH delimiter
+switch $::tcl_platform(platform) { # Platform-specific PATH delimiter
   "windows" {
     variable pathDelim ";"
     variable pathExts {.com .exe .bat .cmd} ; # Default if not explicitely defined

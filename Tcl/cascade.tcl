@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#-----------------------------------------------------------------------------#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Script name     cascade.tcl                                               #
 #                                                                             #
@@ -28,13 +28,14 @@
 #    2020-02-28 JFL Improved the Windows Explorer management.                 #
 #                   List apps if -l is specified without an app.              #
 #    2020-12-01 JFL Implemented the -X option, really.                        #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #		    							      #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
-#-----------------------------------------------------------------------------#
+###############################################################################
 
 # Set defaults
-set version "2020-12-01"
+set version "2026-12-07"
 
 set err [catch {
   set twapiVersion [package require twapi]
@@ -44,7 +45,23 @@ if $err {
   exit 1
 }
 # namespace import twapi::*
-::twapi::import_commands
+set err [catch {::twapi::import_commands} errMsg] ;# This may fail in Tcl 9
+if {$err && ([string first lpop $errMsg] != -1)} {
+  # Work aound the conflict between twapi's lpop and Tcl9's native lpop
+  namespace eval ::twapi {
+    export_public_commands
+    set exports [namespace export]
+    set idx [lsearch -exact $exports lpop]
+    if {$idx >= 0} {
+      namespace export -clear {*}[lreplace $exports $idx $idx]
+    }
+  }
+  namespace import ::twapi::*
+  set err 0
+}
+if {$err} {
+  error "{::twapi::import_commands} failed with error: $errMsg"
+}
 
 if [package vsatisfies $twapiVersion 2.2.2-] {
   set GetNonClientMetrics GetNonClientMetrics2 ; # Use the new version based on twapi::GetSystemMetrics
@@ -315,7 +332,7 @@ xproc Which {prog args} { # prog=Program Name; args=Optional absolute pathnames
 
 # Find a program among optional absolute pathnames, else in the PATH.
 # Windows + Unix generic version
-switch $tcl_platform(platform) { # Platform-specific PATH delimiter
+switch $::tcl_platform(platform) { # Platform-specific PATH delimiter
   "windows" {
     variable pathDelim ";"
     variable pathExts {.com .exe .bat .cmd} ; # Default if not explicitely defined
@@ -1704,7 +1721,7 @@ while {"$args" != ""} {
     "-v" - "--verbose" { # Verbose flag.
       incr ::debug::verbosity
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

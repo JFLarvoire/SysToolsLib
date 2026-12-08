@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    nlines.tcl                                                #
 #                                                                             #
@@ -10,13 +10,14 @@
 #   History:								      #
 #    2016-10-17 JFL Created this script.                                      #
 #    2022-04-04 JFL Added support for Python.                                 #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
 # Set defaults
-set version "2022-04-04"
+set version "2026-12-07"
 set script [file tail $argv0]
 
 #=============================================================================#
@@ -440,7 +441,7 @@ or     $script [options] @INPUTFILE
 Options:
   -h, --help, -?        Display this help screen
   -r, --recursive       Recursively scan all subdirectories
-  -V, --version         Display this library version
+  -V, --version         Display this script version
 }]
 
 set initial_argv $argv          ; # Keep the initial command line for debug.
@@ -464,7 +465,7 @@ while {"$args" != ""} {
     "-r" - "--recursive" {	# Recursive mode
       set recurse 1
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

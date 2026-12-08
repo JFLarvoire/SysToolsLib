@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    UrlDecode.tcl                                             #
 #                                                                             #
@@ -9,13 +9,14 @@
 #                                                                             #
 #   History:								      #
 #    2016-07-14 JFL Created this script.                                      #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#        (C) Copyright 2016 Hewlett Packard Enterprise Development LP         #
+#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
 # Set defaults
-set version "2016-07-14"
+set version "2026-12-08"
 
 # Remove an argument from the head of a routine argument list.
 proc PopArg {{name args}} {
@@ -64,7 +65,7 @@ while {"$args" != ""} {
       puts $usage
       exit 0
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

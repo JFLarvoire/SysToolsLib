@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    unixtime.tcl                                              #
 #                                                                             #
@@ -9,12 +9,13 @@
 #                                                                             #
 #   History:								      #
 #    2018-04-10 JFL Created this script.                                      #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2018 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2018 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
-set version "2018-04-10"
+set version "2026-12-08"
 
 # Remove an argument from the head of a routine argument list.
 proc PopArg {{name args}} {
@@ -52,7 +53,7 @@ while {"$args" != ""} {
       puts $usage
       exit 0
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

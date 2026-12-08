@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Filename        cfdt.tcl                                                  #
 #                                                                             #
@@ -48,12 +48,13 @@
 #    2019-11-29 JFL Improved an error message.                                #
 #    2022-10-13 JFL Added options --pf and --ps to change the format prefix.  #
 #    2022-12-31 JFL Changed the default prefix separator from "_" to " ".     #
+#    2026-10-26 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
-set version "2022-12-31"
+set version "2026-10-26"
 set script [file rootname [file tail $argv0]]
 set verbosity 1
 set noexec 0
@@ -371,7 +372,7 @@ Default date: today
 Default time: 00:00:00
 The time can also be formatted as 01h02m03s
 
-Author: Jean-François Larvoire - jf.larvoire@free.fr
+Author: Jean-FranÃ§ois Larvoire - jf.larvoire@free.fr
 Sources and updates: https://github.com/JFLarvoire/SysToolsLib
 }]
 

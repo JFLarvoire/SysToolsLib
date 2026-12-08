@@ -4,6 +4,10 @@ Major changes for the System Tools Library are recorded here.
 
 For more details about changes in a particular area, see the README.txt and/or NEWS.txt file in each subdirectory.
 
+## [Unreleased] 2026-12-08
+### Fixed
+- Tcl/*.tcl: Made sure all scripts are encoded in UTF-8, and are compatible with Tcl 9.
+
 ## [1.23] 2026-02-20
 ### Fixed
 - junction.exe: Version 2.0: Better error messages, which were incorrect in some cases.

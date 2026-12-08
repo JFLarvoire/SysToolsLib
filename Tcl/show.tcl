@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#*****************************************************************************#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Script name     show                                                      #
 #                                                                             #
@@ -130,7 +130,7 @@
 #                   file readlink works with windows junctions, but not with  #
 #                   Windows links. To be retested with more recent Tcl vers?  #
 #                                                                             #
-#   License         Copyright (c) 2007-2013, Jean-François Larvoire	      #
+#   License         Copyright (c) 2007-2013, Jean-FranÃ§ois Larvoire	      #
 #		    All rights reserved.                                      #
 #                                                                             #
 #		    Redistribution and use in source and binary forms, with   #
@@ -160,7 +160,7 @@
 #		    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN  #
 #		    IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.             #
 #		                                                              #
-#   Author          Jean-François Larvoire, jf.larvoire@free.fr               #
+#   Author          Jean-FranÃ§ois Larvoire, jf.larvoire@free.fr               #
 #                                                                             #
 #   History                                                                   #
 #    2007-05-14 JFL Initial implementation, limited to unencoded text files.  #
@@ -206,10 +206,11 @@
 #                   Support text files with any type of line endings.         #
 #    2013-09-25 JFL Added BSD-style license in the header.                    #
 #    2017-08-29 JFL Added "no such device" to the list of errors to ignore.   #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#*****************************************************************************#
+###############################################################################
 
-set version "2017-08-29"	      ; # The version of this script
+set version "2026-12-08"	      ; # The version of this script
 
 # Set global defaults
 set paths {}                          ; # List of pathnames to process.
@@ -501,7 +502,7 @@ xproc Which {prog args} { # prog=Program Name; args=Optional absolute pathnames
 
 # Find a program among optional absolute pathnames, else in the PATH.
 # Windows + Unix generic version
-switch $tcl_platform(platform) { # Platform-specific PATH delimiter
+switch $::tcl_platform(platform) { # Platform-specific PATH delimiter
   "windows" {
     variable pathDelim ";"
     variable pathExts {.com .exe .bat .cmd} ; # Default if not explicitely defined
@@ -2506,7 +2507,7 @@ Pathnames:
   Use - to display (either as text or HEX dump) what comes in from stdin.
 
 Sort Options: A string with one or more of the following characters:
-  d     Dictionary sort (Case insensitive, numbers sequencially)
+  d     Dictionary sort (Case insensitive, numbers sequentially)
   f     Group files first
   g     Group directories first (Default)
   G     No grouping

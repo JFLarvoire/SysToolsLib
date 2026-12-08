@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Function	    b64dec                                        	      #
 #                                                                             #
@@ -16,13 +16,14 @@
 #                   Added option -V.                                          #
 #    2017-11-19 JFL Use tell instead of chan tell. This works in Tcl <= 8.4.  #
 #                   Added option -q|--quiet.                                  #
+#    2026-12-08 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2017 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2017 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
 # Global variables
-set version "2017-11-20"
+set version "2026-12-08"
 set script [file tail $::argv0]    ; # This script name.
 set verbosity 1                    ; # 0=quiet; 1=normal; 2=verbose; 3=debug
 proc Debug {} { expr $::verbosity > 2 }
@@ -96,7 +97,7 @@ while {"$args" != ""} {
     "-q" - "--quiet" {
       set verbosity 0
     }
-    "-V" - "--version" {	# Display this library version
+    "-V" - "--version" {	# Display this script version
       puts $version
       exit 0
     }

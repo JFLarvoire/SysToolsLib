@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#-----------------------------------------------------------------------------#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Script name     get.tcl                                                   #
 #                                                                             #
@@ -15,12 +15,14 @@
 #    2011-02-28 JFL Output a new line after all progress dots.                #
 #    2011-03-16 JFL Added routines to automatically download missing packages.#
 #    2013-05-28 JFL Make sure progress dots are displayed in real time.       #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
-#-----------------------------------------------------------------------------#
+###############################################################################
 
 # Set global defaults
+set version "2026-12-07"
 set script [file tail $argv0]   ; # This script name.
 set verbosity 1			; # 0=Quiet 1=Normal 2=Verbose 3=Debug
 
@@ -439,6 +441,10 @@ while {"$args" != ""} {
       "-v" - "--verbose" { # Verbose flag
 	incr verbosity
       }
+      "-V" - "--version" { # Version.
+	puts $version
+	exit 0
+      }
       "-X" - "--noexec" { # No execution flag
 	set exec 0
       }
@@ -455,7 +461,7 @@ while {"$args" != ""} {
       set filename $arg
       continue
     }
-    puts stderr "Argument inattendu: $arg. Ignoré."
+    puts stderr "Argument inattendu: $arg. IgnorÃ©."
   }
 }
 

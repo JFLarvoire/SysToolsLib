@@ -1,5 +1,5 @@
 #!/usr/bin/tclsh
-#-----------------------------------------------------------------------------#
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   Script name     rxrename                                                  #
 #                                                                             #
@@ -13,13 +13,14 @@
 #                   Added options -i and -I.                                  #
 #    2018-05-12 JFL Fixed an exception when renaming files beginning with a -.#
 #                   Added option -- to stop parsing options.		      #
+#    2026-11-24 JFL Adapted to Tcl 9.					      #
 #                                                                             #
-#         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
+#         Â© Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
-#-----------------------------------------------------------------------------#
+###############################################################################
 
 # Set defaults
-set version "2018-05-12"
+set version "2026-11-24"
 
 # Set global defaults
 set script [file tail $argv0]   ; # This script name.

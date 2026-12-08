@@ -1,5 +1,5 @@
 #! /usr/bin/tclsh
-###############################################################################
+######################### :encoding=UTF-8:tabSize=8: ##########################
 #                                                                             #
 #   File name	    sml                                                       #
 #                                                                             #
@@ -81,7 +81,7 @@
 #                   - Store SML options in a dedicated XML comment?           #
 #                   - Store SML options in a dedicated ?sml processing instr? #
 #                                                                             #
-#   License         Copyright (c) 2005-2014, Jean-François Larvoire	      #
+#   License         Copyright (c) 2005-2014, Jean-FranÃ§ois Larvoire	      #
 #		    All rights reserved.                                      #
 #                                                                             #
 #		    Redistribution and use in source and binary forms, with   #
@@ -111,7 +111,7 @@
 #		    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN  #
 #		    IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.             #
 #		                                                              #
-#   Author          Jean-François Larvoire, jf.larvoire@free.fr               #
+#   Author          Jean-FranÃ§ois Larvoire, jf.larvoire@free.fr               #
 #                                                                             #
 #   History 								      #
 #    2005-12-13 JFL Created this program as xml2sml.                          #
@@ -152,10 +152,11 @@
 #                   Improved the self-test to compare conversion results      #
 #                    both ways, and to optionally run recursively.            #
 #    2017-12-14 JFL Avoid a crash if the input contains less than 2 chars.    #
+#    2026-12-07 JFL Adapted to Tcl 9.					      #
 #                                                                             #
 ###############################################################################
 
-set version "2017-12-14"	   ; # The version of this script
+set version "2026-12-07"	   ; # The version of this script
 
 # Global variables
 set inFile stdin                   ; # Input file handle. Default: stdin
@@ -429,7 +430,7 @@ xproc FormatArray {a {maxDev 10}} {
 #   The pathname of the first executable program found, or "" if none found.
 
 # Windows + Unix generic version
-switch $tcl_platform(platform) { # Platform-specific PATH delimiter
+switch $::tcl_platform(platform) { # Platform-specific PATH delimiter
   "windows" {
     variable pathDelim ";"
     variable pathExts {.com .exe .bat .cmd} ; # Default if not explicitely defined
@@ -1824,8 +1825,10 @@ proc IANA2TclEncoding {encoding} {
   regsub {iso-} $encoding {iso} encoding
   regsub {windows-} $encoding {cp} encoding
   regsub {us-ascii} $encoding {ascii} encoding
-  # Tcl only supports a single processor-specific (BE or LE) utf-16 encoding
-  regsub {utf-16.*} $encoding {unicode} encoding ; # utf-16be | utf-16le | utf-16
+  # Tcl < 9 only supports a single processor-specific (BE or LE) utf-16 encoding
+  if {[info tclversion] < 9} { # It just supports the old 16-bits Unicode
+    regsub {utf-16.*} $encoding {unicode} encoding ; # utf-16be | utf-16le | utf-16
+  } ; # else leave it as it is: utf-16be | utf-16le | utf-16
   return $encoding
 }
 
@@ -3412,10 +3415,12 @@ FlushBuf $inFile ; # Create the input buffer.
 
 # First look for the special case of UTF-16 files
 set oldEncoding [fconfigure $inFile -encoding]
-fconfigure $inFile -encoding binary
+set oldTranslation [fconfigure $inFile -translation]
+fconfigure $inFile -translation binary ;# This also clears the encoding
 # Read just enough byte characters to ascertain this.
 # (Avoid peeking into characters that will change meaning when we change the encoding)
 set byteOrderMark [GetChars $inFile 2]
+fconfigure $inFile -translation $oldTranslation -encoding $oldEncoding
 foreach {char1 char2} [split $byteOrderMark ""] {}
 # Avoid a crash if the input contains less than 2 characters
 if ![info exists char2] {set char2 ""}
@@ -3461,25 +3466,41 @@ if {[IsXml $inFile]} {       # The input is XML, and its encoding configured.
 
 set encoding [fconfigure $inFile -encoding]
 VerbosePuts "The input encoding is $encoding"
-if {("$outFile" == "stdout") && ("[fconfigure stdout -encoding]" == "unicode")} {
-  set outIsConsole 1
-  # Note: Stdout encoding must be left as unicode when writing to the console.
-  #       It is cp1252 when redirected to a file or a pipe, and can be changed.
-} else {
-  set outIsConsole 0
+set outIsConsole 0
+if {"$outFile" == "stdout"} {
+  # Check if the Tcl version supports UTF-16, or just the old 16-bits Unicode
+  if {[info tclversion] >= 9} { # Yes, Tcl 9 and later support UTF-16
+    set unicodeEncoding "utf-16"
+  } else {	# Older Tcl versions only know about 16-bits Unicode
+    set unicodeEncoding "unicode"
+  }
+  if {"[fconfigure stdout -encoding]" == $unicodeEncoding} {
+    set outIsConsole 1
+    # Note: Stdout encoding must be left as unicode when writing to the console.
+    #       It is cp1252 when redirected to a file or a pipe, and can be changed.
+  }
 }
 # Send the same byte order mark to the output
+if {("$encoding" == "unicode") || ([string range "$encoding" 0 3] == "utf-")} {
+  set encodingIsUnicode 1
+} else {
+  set encodingIsUnicode 0
+}
 if {("$byteOrderMark" != "") && (!$outIsConsole)} {
-  if {"$encoding" != "unicode"} { # Unicode already does it automatically
-    fconfigure $outFile -encoding binary
+  if {!$encodingIsUnicode} {
+    set oldEncoding [fconfigure $outFile -encoding]
+    set oldTranslation [fconfigure $outFile -translation]
+    fconfigure $outFile -translation binary ;# This also clears the encoding
     puts -nonewline $outFile $byteOrderMark
-  }
+    flush $outFile
+    fconfigure $inFile -translation $oldTranslation -encoding $oldEncoding
+  } ;# else Unicode already does it automatically
 }
 # Use the same encoding for the output as for the input
 if {!$outIsConsole} {
   fconfigure $outFile -encoding $encoding
 }
-if {"$encoding" == "unicode"} {
+if {$encodingIsUnicode} {
   puts -nonewline $outFile "\uFEFF"
 }
 # Finally do the conversion
