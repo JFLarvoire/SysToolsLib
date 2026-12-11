@@ -51,12 +51,18 @@
 #    2026-10-26 JFL Adapted to Tcl 9.					      #
 #    2026-11-24 JFL Allow specifying durations as [-][Nh][Nm][N[s]].	      #
 #                   Allow combining the -s and --?2m options.                 #
+#    2026-12-08 JFL Adapted options for selecting only jpeg images with a     #
+#		    given Exif property value. For example its camera make.   #
+#                   Bug fix: Don't display the help screen when wildcards     #
+#		    don't match any file.				      #
+#    2026-12-10 JFL Added option --pfa to use the Android date_time format.   #
+#                   Fixed the -s and --?2m options combination.               #
 #                                                                             #
 #         © Copyright 2016 Hewlett Packard Enterprise Development LP          #
 # Licensed under the Apache 2.0 license - www.apache.org/licenses/LICENSE-2.0 #
 ###############################################################################
 
-set version "2026-11-24"
+set version "2026-12-10"
 set script [file rootname [file tail $argv0]]
 set verbosity 1
 set noexec 0
@@ -138,9 +144,11 @@ proc PopArg {{name args}} {
   return $arg
 }
 
-# Get JPEG image time
+# Get JPEG image Exif properties
 set jpegInitDone 0
-proc GetJpegImageTime {name} {
+set lastPropsFileName ""
+set lastFileProps ""
+proc GetJpegImageProps {name} {
   if {!$::jpegInitDone} {
     set ::jpegInitDone 1
     set err [catch {
@@ -154,7 +162,16 @@ proc GetJpegImageTime {name} {
   if {$::jpegInitDone == -1} {
     return ""
   }
-  array set props [jpeg::getExif $name main]
+  if {$::lastPropsFileName != $name} { # Cache the name and properties in global variables
+    set ::lastPropsFileName $name
+    set ::lastFileProps [jpeg::getExif $name main]
+  }
+  return $::lastFileProps
+}
+
+# Get JPEG image time
+proc GetJpegImageTime {name} {
+  array set props [GetJpegImageProps $name]
   set time ""
   set rx {(\d\d\d\d)\D(\d\d)\D(\d\d)\D+(\d\d)\D(\d\d)\D(\d\d)}
   foreach prop {DateTimeOriginal DateTimeDigitized DateTime} { # Use the first valid one
@@ -168,6 +185,17 @@ proc GetJpegImageTime {name} {
     }
   }
   return $time
+}
+
+# Get JPEG Exif property
+proc GetJpegProperty {name prop} {
+  array set props [GetJpegImageProps $name]
+  if {[info exists props($prop)]} {
+    set value $props($prop)
+  } else {
+    set value ""
+  }
+  return $value
 }
 
 # Get Windows file create time
@@ -370,7 +398,8 @@ proc GetDuration {str} {
 #                                                                             #
 #-----------------------------------------------------------------------------#
 
-set prefix_fmt "%Y-%m-%d %Hh%Mm%Ss "
+set prefix_fmt "%Y-%m-%d %Hh%Mm%Ss "	;# Easily readable date-time prefix
+set prefix_fmt_android "%Y%m%d_%H%M%S " ;# Date-time prefix set by Android phones cameras
 
 set usage [subst -nobackslashes -nocommands {
 $script version $version
@@ -388,15 +417,22 @@ Options:
 -i, --itime           Get the image create time (JPEG files only)
     --i2m             Set the file modify time from the image create time
     --i2n             Prefix the name with the image create time
+    --list-props      List all Exif property names of a given jpeg image
     --m2n             Prefix the name with the file modify time
     --pf FORMAT       Set the Prefix Format. Default: "$prefix_fmt"
+    --pfa             Set the Android Prefix Format: "$prefix_fmt_android"
     --ps SEP          Set the Prefix words Separator. Default: " "
 -m, --mtime           Get/set the file modify time (default)
 -q, --quiet           Quiet mode. Do not report minor issues.
 -s, --shift N         Shift time by N seconds. Full format: [-][Nh][Nm][N[s]]
--S, --sequence N      Set multiple files times, separated by N seconds each.
--v, --verbose         Display verbose information. Ex: Display all times.
+-S, --sequence N      Set multiple files times, separated by N seconds each
+    --show-make       Show a camera maker for a set of jpeg images
+    --show-prop PROP  Show a given Exif property for a set of jpeg images
+    --show-props      Show all Exif properties of a given jpeg image
+-v, --verbose         Display verbose information. Ex: Display all times
 -V, --version         Display the script version.
+    --with-make MAKE  Select only jpeg images made with the given camera make
+    --with-prop PROP VALUE Select only jpeg images with the given Exif value
 -X, --noexec          Display the commands to execute, but don't execute them
 -z, --ztime           Get the most recent content time from a 7-Zip archive
     --z2m             Set the archive modify time from the latest content time
@@ -425,8 +461,10 @@ set add 0
 set sequence 0
 set action display ; # What to do. One of: display set copy rename add
 set typeNames {ctime Create mtime Modify atime Access}
-set nNames 0
+set nNames -1 ; # -1 = Unspecified; 0 = Specified, but none found
 set quiet 0
+set select_prop ""
+set select_value ""
 while {"$args" != ""} {
   set arg [PopArg]
   switch -- $arg {
@@ -474,6 +512,12 @@ while {"$args" != ""} {
       set from itime
       lappend typeNames itime Image
     }
+    "--list-props" { # List all Exif property names for a jpeg image
+      set action list_props
+    }
+    "-m" - "--mtime" { # Modification time
+      set what mtime
+    }
     "--m2n" { # Prefix the name with the file modify time
       set action rename
       set from mtime
@@ -481,21 +525,34 @@ while {"$args" != ""} {
     "--pf" { # Set the Prefix Format
       set prefix_fmt [PopArg]
     }
+    "--pfa" { # Use the Android phones Prefix Format
+      set prefix_fmt $prefix_fmt_android
+    }
     "--ps" { # Set the Prefix Separator
       regsub -all " " $prefix_fmt [PopArg] prefix_fmt
-    }
-    "-m" - "--mtime" { # Modification time
-      set what mtime
     }
     "-q" - "--quiet" { # Quiet mode
       set quiet 1
     }
     "-s" - "--shift" { # Change time by N seconds
-      set action add
+      if {"$action" == "display"} {
+      	set action add
+      }
       set add [GetDuration [PopArg]]
     }
     "-S" - "--sequence" { # Change time by N seconds
       set sequence [PopArg]
+    }
+    "--show-make" { # Get the camera maker for a set of jpeg images
+      set action show_prop
+      set show_prop Make
+    }
+    "--show-prop" { # Get an Exif property for a set of jpeg images
+      set action show_prop
+      set show_prop [PopArg]
+    }
+    "--show-props" { # Show all Exif properties for a jpeg image
+      set action show_props
     }
     "-v" - "--verbose" { # Verbose flag.
       incr verbosity
@@ -503,6 +560,14 @@ while {"$args" != ""} {
     "-V" - "--version" { # Display the script version.
       puts $version
       exit 0
+    }
+    "--with-make" { # Select only jpeg image files with the given camera maker
+      set select_prop Make
+      set select_value [PopArg]
+    }
+    "--with-prop" { # Select only jpeg image files with the given property
+      set select_prop [PopArg]
+      set select_value [PopArg]
     }
     "-X" - "--noexec" { # noexec mode
       set noexec 1
@@ -543,7 +608,7 @@ while {"$args" != ""} {
 }
 
 if {"$names" == ""} {
-  if (!$nNames) { # If no name was actually provided, then display help
+  if {$nNames == -1} { # If no name was actually provided, then display help
     puts -nonewline $usage
   }
   exit 0
@@ -569,7 +634,7 @@ if {"$date $time" != " "} {
   DebugVars time
 }
 
-if {[llength $names] > 1} {
+if {$nNames > 1} {
   set showNames 1
 } else {
   set showNames 0
@@ -580,6 +645,18 @@ set exitCode 0
 set err [catch {
   foreach name $names {
     set local_name [LocalName $name] ; # Name with local OS path separators
+
+    # Skip jpeg files that do not have the requested Exif property value
+    if {"$select_prop" != ""} {
+      set value [GetJpegProperty $name $select_prop]
+      if {"$value" != "$select_value"} {
+	if [Verbose] {
+      	  puts "# Skipping $local_name, with $select_prop = $value"
+      	}
+      	continue
+      }
+    }
+
     if {"$action" == "files2dir"} {
       if ![file isdirectory $name] {
       	if {!$quiet} {
@@ -630,6 +707,45 @@ set err [catch {
 	  }
 	  puts ""
 	}
+      }
+      continue
+    }
+
+    if {"$action" == "list_props"} { # List all Exif property names of a jpeg file
+      array set props [GetJpegImageProps $name]
+      foreach name [lsort -dictionary [array names props]] {
+      	puts $name
+      }
+      continue
+    }
+
+    if {"$action" == "show_props"} { # Show all Exif properties of a jpeg file
+      array set props [GetJpegImageProps $name]
+      set maxLen 0
+      foreach name [array names props] {
+      	set len [string length $name]
+      	if {$len > $maxLen} {
+      	  set maxLen $len
+      	}
+      }
+      foreach name [lsort -dictionary [array names props]] {
+      	set value $props($name)
+      	if {[string length $value] > 80} continue ;# Skip huge data fields
+      	puts "[format "%-${maxLen}s" $name]  $value"
+      }
+      continue
+    }
+
+    if {"$action" == "show_prop"} { # Show an Exif property for a set of jpeg files
+      set value [GetJpegProperty $name $show_prop]
+      if {"$value" != ""} {
+	puts -nonewline $value
+	if $showNames {
+	  puts -nonewline "\t$local_name"
+	}
+	puts ""
+      } elseif [Verbose] {
+      	puts "# Skipping $local_name, with an empty $show_prop"
       }
       continue
     }

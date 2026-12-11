@@ -4,9 +4,18 @@ Major changes for the System Tools Library are recorded here.
 
 For more details about changes in a particular area, see the README.txt and/or NEWS.txt file in each subdirectory.
 
-## [Unreleased] 2026-12-08
+## [Unreleased] 2026-12-10
+### Changed
+- Tcl/cfdt.tcl:
+  - Allow specifying durations as [-][Nh][Nm][N[s]].
+  - Adapted options for selecting only jpeg images with a given Exif property value. For example its camera make.
+  - Added option --pfa to use the Android date_time format.
+
 ### Fixed
 - Tcl/*.tcl: Made sure all scripts are encoded in UTF-8, and are compatible with Tcl 9.
+- Tcl/cfdt.tcl:
+  - Allow combining the -s and --?2m options.
+  - Don't display the help screen when wildcards don't match any file.
 
 ## [1.23] 2026-02-20
 ### Fixed
