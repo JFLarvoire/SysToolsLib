@@ -3920,10 +3920,56 @@ endlocal & set "RETVAL=%a%" & goto :eof
 :#   2012-02-14 JFL Created this routine.                                     #
 :#   2015-10-18 JFL Bug fix: The output date was incorrect if loop variables  #
 :#                  %%a, %%b, or %%c existed already.                         #
+:#   2026-05-02 JFL Updated version that avoids calling reg.exe every time.   #
 :#                                                                            #
 :#----------------------------------------------------------------------------#
 
+:# Updated version that avoids calling reg.exe every time.
 :now
+setlocal EnableExtensions EnableDelayedExpansion
+if not defined SDFTOKS ( :# Avoid calling reg.exe every time to regenerate SDFTOKS
+  :# First get the short date format from the Control Panel data in the registry
+  for /f "tokens=3" %%a in ('reg query "HKCU\Control Panel\International" /v sShortDate 2^>NUL ^| findstr "REG_SZ"') do set "SDFTOKS=%%a"
+  if .%DEBUG_NOW%.==.1. echo set "SDFTOKS=!SDFTOKS!"
+  :# Now simplify this (ex: "yyyy/MM/dd") to a "YEAR MONTH DAY" format
+  for %%a in ("yyyy=y" "yy=y" "y=YEAR" "MMM=M" "MM=M" "M=MONTH" "dd=d" "d=DAY" "/=-" ".=-" "-= ") do set "SDFTOKS=!SDFTOKS:%%~a!"
+  if .%DEBUG_NOW%.==.1. echo set "SDFTOKS=!SDFTOKS!"
+  :# From the actual order, generate the token parsing instructions
+  set "%%=%%" &:# Define a % variable that will generate a % _after_ the initial %LoopVariable parsing phase
+  for /f "tokens=1,2,3" %%t in ("!SDFTOKS!") do set "SDFTOKS=set %%t=!%%!a&set %%u=!%%!b&set %%v=!%%!c"
+)
+if .%DEBUG_NOW%.==.1. echo set "SDFTOKS=!SDFTOKS!"
+:# Then get the current date and time. (Try minimizing the risk that they get off by 1 day around midnight!)
+set "D=%DATE%" & set "T=%TIME%"
+if .%DEBUG_NOW%.==.1. echo set "D=%D%" & echo set "T=%T%"
+:# Remove the day-of-week that appears in some languages (US English, Chinese...)
+for /f %%d in ('for %%a in ^(%D%^) do @^(echo %%a ^| findstr /r [0-9]^)') do set "D=%%d"
+if .%DEBUG_NOW%.==.1. echo set "D=%D%"
+:# Extract the year/month/day components, using the token indexes set in %SDFTOKS%
+for /f "tokens=1,2,3 delims=/-." %%a in ("%D%") do (%SDFTOKS%)
+:# Make sure the century is specified, and the month and day have 2 digits.
+set "YEAR=20!YEAR!"  & set "YEAR=!YEAR:~-4!"
+set "MONTH=0!MONTH!" & set "MONTH=!MONTH:~-2!"
+set "DAY=0!DAY!"     & set "DAY=!DAY:~-2!"
+:# Remove the leading space that appears for time in some cases. (Spanish...)
+set "T=%T: =%"
+:# Split seconds and milliseconds
+for /f "tokens=1,2 delims=,." %%a in ("%T%") do (set "T=%%a" & set "MS=%%b")
+if .%DEBUG_NOW%.==.1. echo set "T=%T%" & echo set "MS=%MS%"
+:# Split hours, minutes and seconds. Make sure they all have 2 digits.
+for /f "tokens=1,2,3 delims=:" %%a in ("%T%") do (
+  set "HOUR=0%%a"   & set "HOUR=!HOUR:~-2!"
+  set "MINUTE=0%%b" & set "MINUTE=!MINUTE:~-2!"
+  set "SECOND=0%%c" & set "SECOND=!SECOND:~-2!"
+  set "MS=!MS!000"  & set "MS=!MS:~0,3!"
+)
+if .%DEBUG%.==.1. echo set "YEAR=%YEAR%" ^& set "MONTH=%MONTH%" ^& set "DAY=%DAY%" ^& set "HOUR=%HOUR%" ^& set "MINUTE=%MINUTE%" ^& set "SECOND=%SECOND%" ^& set "MS=%MS%"
+endlocal & set "YEAR=%YEAR%" & set "MONTH=%MONTH%" & set "DAY=%DAY%" & set "HOUR=%HOUR%" & set "MINUTE=%MINUTE%" & set "SECOND=%SECOND%" & set "MS=%MS%" & set "SDFTOKS=%SDFTOKS%" & goto :eof
+
+:#----------------------------------------------------------------------------#
+
+:# Better version that adapts to localized Short Date Formats
+:now.1
 setlocal EnableExtensions EnableDelayedExpansion
 :# First get the short date format from the Control Panel data in the registry
 for /f "tokens=3" %%a in ('reg query "HKCU\Control Panel\International" /v sShortDate 2^>NUL ^| findstr "REG_SZ"') do set "SDFTOKS=%%a"
@@ -3965,7 +4011,7 @@ endlocal & set "YEAR=%YEAR%" & set "MONTH=%MONTH%" & set "DAY=%DAY%" & set "HOUR
 :#----------------------------------------------------------------------------#
 
 :# Initial implementation, with a less detailed output, but simple and guarantied to work in all cases.
-:now
+:now.0
 setlocal EnableExtensions EnableDelayedExpansion
 :# Get the time, including seconds. ('TIME /T' returns MM:SS only)
 for /f "delims=.," %%t in ("%TIME%") do SET T=%%t
